@@ -113,6 +113,14 @@ input[type=number]{width:5.5em;border-radius:10px}
 .drawer h3{font-size:32px;margin-bottom:8px;color:var(--berry)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:12px 0}
 .kv dt{color:var(--mut)}.kv dd{margin:0}
+.form{display:grid;gap:6px;margin-top:14px}
+.form label{font-size:13px;font-weight:700;color:var(--mut);margin-top:6px}
+.form label small{font-weight:400}
+.form textarea{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font:inherit;font-size:16px;color:inherit;resize:vertical}
+.form .btn{margin-top:12px}
+.err{color:light-dark(#a3242f,#ff9aa5);font-size:14px;font-weight:700;margin:6px 0 0}
+.okbox{background:var(--blush);border-radius:4px;padding:14px 16px;margin:14px 0}
+.okbox b{color:var(--berry)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--field);color:#fff6f3;padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;max-width:calc(100% - 32px);display:none}
 .f2{display:inline-block;font-size:11px;font-weight:700;background:var(--field);color:var(--pink);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:3px;font-family:'DM Sans',sans-serif}
 .lead{font-size:clamp(28px,4vw,40px);color:var(--berry);margin-bottom:10px}
@@ -241,13 +249,13 @@ function vAvisos(){
   <section class="panel" data-tab="Historial"><h3>Actividad</h3>${S.log.length?S.log.slice(0,12).map(l=>`<div class="item"><p style="color:var(--ink)">${esc(l.t)}</p><p>${l.when}</p></div>`).join(''):'<p class="empty">Aquí aparecerán los mensajes enviados y los cambios.</p>'}</section></div>`}
 
 function vClientas(){
-  const q=S.q.toLowerCase(),list=S.clients.filter(c=>(S.cat==='todas'||c.cat===S.cat)&&c.n.toLowerCase().includes(q));
+  const q=S.q.toLowerCase(),list=S.clients.filter(c=>(S.cat==='todas'||c.cat===S.cat)&&(c.n.toLowerCase().includes(q)||c.tel.replace(/\s/g,'').includes(q.replace(/\s/g,''))));
   const cnt=k=>S.clients.filter(c=>k==='todas'||c.cat===k).length;
-  return`<div class="wk"><h2>Mis <span class="s" style="color:var(--plum)">clientas</span></h2><input type="search" id="q" placeholder="Buscar por nombre" value="${esc(S.q)}" aria-label="Buscar clienta"></div>
+  return`<div class="wk"><h2>Mis <span class="s" style="color:var(--plum)">clientas</span></h2><div class="row"><input type="search" id="q" placeholder="Buscar nombre o teléfono" value="${esc(S.q)}" aria-label="Buscar clienta"><button class="btn pri" data-act="newcli">+ Nueva clienta</button></div></div>
   <div class="row" style="margin-bottom:12px">${['todas','premium','normal','nueva'].map(k=>`<button class="chip" data-act="cat" data-v="${k}" aria-pressed="${S.cat===k}">${k[0].toUpperCase()+k.slice(1)} <small>${cnt(k)}</small></button>`).join('')}</div>
   <p class="note">La categoría la decides tú. Una clienta nueva paga anticipo hasta su primera visita. En la fase 2, las premium reciben antes los huecos que se liberen.</p>
   <div class="panel" style="padding:6px 14px;background:var(--card);box-shadow:0 0 0 1.5px var(--line)"><table class="stack"><thead><tr><th>Clienta</th><th>Categoría</th><th>Teléfono</th><th>Próxima cita</th><th>Notas</th></tr></thead><tbody>
-  ${list.map(c=>{const nx=live().filter(a=>a.c===c.id&&!past(a)).sort((x,y)=>at(x)-at(y))[0];return`<tr><td data-l="Clienta"><b>${esc(c.n)}</b></td><td data-l="Categoría"><select id="cat-${c.id}" data-act="setcat" data-id="${c.id}" aria-label="Categoría de ${esc(c.n)}">${['premium','normal','nueva'].map(k=>`<option ${c.cat===k?'selected':''}>${k}</option>`).join('')}</select></td><td data-l="Teléfono" style="white-space:nowrap">${c.tel}</td><td data-l="Próxima cita">${nx?`${sday(nx.date)} ${hm(nx.start)}${nx.st==='pendiente'?' (pendiente)':''}`:'—'}</td><td data-l="Notas">${esc(c.note)}</td></tr>`}).join('')||'<tr><td colspan="5">Ninguna clienta coincide.</td></tr>'}</tbody></table></div>`}
+  ${list.map(c=>{const nx=live().filter(a=>a.c===c.id&&!past(a)).sort((x,y)=>at(x)-at(y))[0];return`<tr><td data-l="Clienta"><div><b>${esc(c.n)}</b>${c.ig?`<br><small style="color:var(--mut)">${esc(c.ig)}</small>`:''}</div></td><td data-l="Categoría"><select id="cat-${c.id}" data-act="setcat" data-id="${c.id}" aria-label="Categoría de ${esc(c.n)}">${['premium','normal','nueva'].map(k=>`<option ${c.cat===k?'selected':''}>${k}</option>`).join('')}</select></td><td data-l="Teléfono" style="white-space:nowrap">${esc(c.tel)}</td><td data-l="Próxima cita">${nx?`${sday(nx.date)} ${hm(nx.start)}${nx.st==='pendiente'?' (pendiente)':''}`:'—'}</td><td data-l="Notas">${esc(c.note)}</td></tr>`}).join('')||'<tr><td colspan="5">Ninguna clienta coincide.</td></tr>'}</tbody></table></div>`}
 
 function vServicios(){
   const days=[1,2,3,4,5,6].map(i=>[DL[i],(CFG.hours[i]||[]).map(([a,b])=>hm(a)+'–'+hm(b)).join(' y ')||'Cerrado']);
@@ -309,11 +317,28 @@ function vWhatsapp(){if(!S.chat)chatStart('nueva');const c=S.chat,last=c.msgs.le
 /* ---------- drawer ---------- */
 function renderDrawer(){const d=S.drawer,el=$('#drawer');if(!d){el.classList.remove('open');return}el.classList.add('open');let h='';
   if(d.t==='appt'){const a=S.appts.find(x=>x.id===d.id),c=cli(a.c),hrs=(at(a)-now)/36e5;
-    h=`<h3>${esc(c.n)}</h3><span class="cat ${c.cat}">${c.cat}</span><dl class="kv"><dt>Servicios</dt><dd>${esc(sNames(a))}</dd><dt>Cuándo</dt><dd>${fday(a.date)}, ${hm(a.start)}–${hm(a.start+dur(a))}</dd><dt>Precio</dt><dd>${eur(price(a))}</dd><dt>Estado</dt><dd>${past(a)?'realizada':a.st}</dd>${a.dep?`<dt>Anticipo</dt><dd>${a.dep}</dd>`:''}<dt>Teléfono</dt><dd>${c.tel}</dd>${c.note?`<dt>Notas</dt><dd>${esc(c.note)}</dd>`:''}${!past(a)&&a.st==='confirmada'?`<dt>Recordatorio</dt><dd>${hrs<=CFG.cancelH?'enviado':'programado'} ${CFG.cancelH} h antes</dd>`:''}</dl>
+    h=`<h3>${esc(c.n)}</h3><span class="cat ${c.cat}">${c.cat}</span><dl class="kv"><dt>Servicios</dt><dd>${esc(sNames(a))}</dd><dt>Cuándo</dt><dd>${fday(a.date)}, ${hm(a.start)}–${hm(a.start+dur(a))}</dd><dt>Precio</dt><dd>${eur(price(a))}</dd><dt>Estado</dt><dd>${past(a)?'realizada':a.st}</dd>${a.dep?`<dt>Anticipo</dt><dd>${a.dep}</dd>`:''}<dt>Teléfono</dt><dd>${esc(c.tel)}</dd>${c.ig?`<dt>Instagram</dt><dd>${esc(c.ig)}</dd>`:''}${c.note?`<dt>Notas</dt><dd>${esc(c.note)}</dd>`:''}${!past(a)&&a.st==='confirmada'?`<dt>Recordatorio</dt><dd>${hrs<=CFG.cancelH?'enviado':'programado'} ${CFG.cancelH} h antes</dd>`:''}</dl>
     ${past(a)?'<p class="note">Cita ya realizada.</p>':a.st==='pendiente'?`<button class="btn pri" data-act="view" data-v="avisos">Ir a solicitudes</button>`:`<p class="note">Simula que la clienta cancela:</p><div style="display:grid;gap:8px"><button class="btn" data-act="cx" data-id="${a.id}" data-late="0">Avisa con más de ${CFG.cancelH} h</button><button class="btn" data-act="cx" data-id="${a.id}" data-late="1">Avisa con menos de ${CFG.cancelH} h</button></div>`}`}
   if(d.t==='gap'){const len=d.e-d.s,f=S.services.filter(s=>s.d<=len),elig=S.clients.filter(c=>c.cat==='premium');
     h=`<h3>Hueco libre</h3><p>${fday(d.k)}, ${hm(d.s)}–${hm(d.e)} (${len} min)</p><h4 style="margin:14px 0 6px">Servicios que caben</h4>${f.length?`<ul style="margin:0;padding-left:18px">${f.map(s=>`<li>${esc(s.n)} (${s.d} min)</li>`).join('')}</ul>`:'<p class="empty">Ninguno.</p>'}
     <h4 style="margin:18px 0 6px">A quién se avisaría <span class="f2">Fase 2</span></h4><p class="note">Primero premium sin cita en ±${CFG.nearDays} días; 30 min después, el resto.</p>${elig.map(c=>{const n=near(c.id,d.k);return`<div class="item"><b>${esc(c.n)}</b><p>${n?`No se avisa: tiene cita el ${sday(n.date)}`:'<b style="color:var(--ok)">Se avisa en la 1.ª oleada</b>'}</p></div>`}).join('')}`}
+  if(d.t==='newcli'){const f=d.f;
+    if(!f.saved){h=`<h3>Nueva clienta</h3><p class="note">Para quien entra por la puerta o te contacta por otro medio. La das de alta tú y aparece en tu lista al momento.</p><div class="form">
+    <label for="nc-n">Nombre y apellido</label><input type="text" id="nc-n" data-f="n" value="${esc(f.n)}" autocomplete="off">
+    <label for="nc-t">Teléfono (WhatsApp)</label><input type="tel" id="nc-t" data-f="tel" value="${esc(f.tel)}" placeholder="600 000 000" autocomplete="off">
+    <label for="nc-i">Instagram <small>(opcional)</small></label><input type="text" id="nc-i" data-f="ig" value="${esc(f.ig)}" placeholder="@usuario" autocomplete="off">
+    <label for="nc-c">Categoría</label><select id="nc-c" data-f="cat">${['nueva','normal','premium'].map(k=>`<option ${f.cat===k?'selected':''}>${k}</option>`).join('')}</select>
+    <label for="nc-o">Notas <small>(opcional)</small></label><textarea id="nc-o" data-f="note" rows="3" placeholder="Alergias, preferencias, cómo te conoció…">${esc(f.note)}</textarea>
+    ${f.err?`<p class="err" role="alert">${esc(f.err)}</p>`:''}<button class="btn pri" data-act="ncsave">Dar de alta</button></div>`}
+    else{const c=cli(f.saved),tot=f.s.reduce((t,id)=>t+svc(id).d,0),days=[];
+      if(tot)for(let i=0;i<21&&days.length<10;i++){const k=key(addD(now,i)),sl=slots(k,tot);if(sl.length)days.push([k,sl])}
+      const dsel=days.find(x=>x[0]===f.date);
+      h=`<h3>${esc(c.n)}</h3><span class="cat ${c.cat}">${c.cat}</span><div class="okbox"><b>Dada de alta.</b> Ya aparece en tu lista de clientas.</div>
+      <h3 style="font-size:22px">¿Le das cita <span class="s" style="color:var(--plum);font-size:1.2em">ahora?</span></h3><p class="note" style="margin-top:6px">Al crearla tú, la cita queda confirmada directamente y sin anticipo. Le llega la confirmación por WhatsApp.</p>
+      ${['Manicura','Pedicura'].map(fm=>`<h4 style="margin:10px 0 2px">${fm}</h4>`+S.services.filter(x=>x.f===fm).map(x=>`<div class="svc"><input type="checkbox" id="nc-${x.id}" data-act="ncsvc" data-id="${x.id}" ${f.s.includes(x.id)?'checked':''}><label for="nc-${x.id}">${esc(x.n)}<br><small style="color:var(--mut)">${x.d} min</small></label><span class="p">${eur(x.p)}</span></div>`).join('')).join('')}
+      ${tot?`<h4 style="margin:16px 0 8px">Día <small style="font-weight:400;color:var(--mut)">(${tot} min)</small></h4>${days.length?`<div class="days">${days.map(([k])=>`<button class="chip" data-act="ncday" data-k="${k}" aria-pressed="${f.date===k}">${k===today?'Hoy':sday(k)}</button>`).join('')}</div>`:'<p class="empty">No hay huecos en las próximas semanas para esa duración.</p>'}`:''}
+      ${dsel?`<h4 style="margin:16px 0 8px">Hora</h4><div class="times">${dsel[1].map(t=>`<button class="chip" data-act="nctime" data-t="${t}" aria-pressed="${f.start===t}">${hm(t)}</button>`).join('')}</div>`:''}
+      <div class="row" style="margin-top:18px"><button class="btn pri" data-act="ncappt" ${f.start==null?'disabled':''}>Crear cita${f.start!=null?` · ${eur(f.s.reduce((t,id)=>t+svc(id).p,0))}`:''}</button><button class="btn" data-act="close">Ahora no</button></div>`}}
   $('#drawerIn').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">Cerrar</button></div>${h}`}
 
 function render(){renderTop();$('#main').innerHTML={agenda:vAgenda,avisos:vAvisos,clientas:vClientas,servicios:vServicios,reserva:vReserva,whatsapp:vWhatsapp}[S.view]();renderDrawer();const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight}
@@ -332,6 +357,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   case'paydep':{const a=S.appts.find(x=>x.id===d.id);a.dep='pagado';log(`${cli(a.c).n} pagó el anticipo de ${eur(CFG.deposit)}.`);render();break}
   case'pen':{const p=S.pens.find(x=>x.id===d.id),a=S.appts.find(x=>x.id===p.a);p.done=d.v;log(d.v==='0'?`Decidiste no cobrar penalización a ${cli(a.c).n}.`:`Penalización del ${d.v} % (${eur(p.amount*d.v/100)}) a ${cli(a.c).n}. Se le envía el enlace de pago.`);render();break}
   case'cat':S.cat=d.v;render();break;
+  case'newcli':S.drawer={t:'newcli',f:{n:'',tel:'',ig:'',cat:'nueva',note:'',err:'',saved:null,s:[],date:null,start:null}};render();{const i=$('#nc-n');if(i)i.focus()}break;
+  case'ncsave':{const f=S.drawer.f,n=f.n.trim().replace(/\s+/g,' '),tel=f.tel.trim(),dg=tel.replace(/\D/g,'');let ig=f.ig.trim().replace(/\s/g,'');if(ig&&ig[0]!=='@')ig='@'+ig;
+    const dup=S.clients.find(c=>c.tel.replace(/\D/g,'')===dg);
+    f.err=!n?'Escribe el nombre de la clienta.':dg.length<9?'Escribe un teléfono válido (al menos 9 cifras).':dup?`Ya tienes a ${dup.n} con ese teléfono.`:'';
+    if(f.err){render();break}
+    const cid='c'+(++S.seq);S.clients.unshift({id:cid,n,cat:f.cat,tel,ig,note:f.note.trim(),manual:true});f.saved=cid;S.cat='todas';S.q='';
+    log(`Diste de alta a ${n} (${f.cat}) a mano.`);toast(`${n} dada de alta.`);render();break}
+  case'ncsvc':{const f=S.drawer.f,i=f.s.indexOf(d.id);i<0?f.s.push(d.id):f.s.splice(i,1);f.date=null;f.start=null;const y=$('#drawerIn').scrollTop;render();$('#drawerIn').scrollTop=y;break}
+  case'ncday':{const f=S.drawer.f;f.date=d.k;f.start=null;const y=$('#drawerIn').scrollTop;render();$('#drawerIn').scrollTop=y;break}
+  case'nctime':{S.drawer.f.start=+d.t;const y=$('#drawerIn').scrollTop;render();$('#drawerIn').scrollTop=y;break}
+  case'ncappt':{const f=S.drawer.f,c=cli(f.saved);if(f.start==null)break;const a={id:'a'+(++S.seq),c:c.id,s:[...f.s],date:f.date,start:f.start,st:'confirmada',dep:null};S.appts.push(a);
+    log(`Creaste una cita para ${c.n}: ${sday(a.date)} ${hm(a.start)} (${sNames(a)}). WhatsApp enviado: «Tu cita del ${sday(a.date)} a las ${hm(a.start)} está confirmada».`);
+    S.drawer=null;toast(`Cita creada para ${c.n.split(' ')[0]}: ${sday(a.date)} a las ${hm(a.start)}.`);render();break}
   case'bksvc':{const s=S.bk.s,i=s.indexOf(d.id);i<0?s.push(d.id):s.splice(i,1);S.bk.date=null;S.bk.start=null;render();break}
   case'bkday':S.bk.date=d.k;S.bk.start=null;S.bk.step=3;render();break;
   case'bktime':S.bk.start=+d.t;render();break;
@@ -350,7 +388,7 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
   if(d.act==='sd'){const v=Math.max(10,Number(t.value)||10);svc(d.id).d=v;render()}
   if(d.act==='sp'){svc(d.id).p=Math.max(0,Number(t.value)||0);render()}
   if(d.act==='bkcli'){S.bk.cid=t.value;render()}});
-document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p)}if(e.target.id==='bkname')S.bk.name=e.target.value;if(e.target.id==='bktel')S.bk.tel=e.target.value});
+document.addEventListener('input',e=>{const fk=e.target.dataset&&e.target.dataset.f;if(fk&&S.drawer&&S.drawer.f){S.drawer.f[fk]=e.target.value;return}if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p)}if(e.target.id==='bkname')S.bk.name=e.target.value;if(e.target.id==='bktel')S.bk.tel=e.target.value});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.drawer){S.drawer=null;render()}});
 const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))S.view=h;
 window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v!==S.view&&VIEWS.some(x=>x[0]===v)){S.view=v;render()}});
