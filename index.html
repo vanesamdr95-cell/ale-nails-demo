@@ -121,7 +121,7 @@ input[type=number]{width:5.5em;border-radius:10px}
 .err{color:light-dark(#a3242f,#ff9aa5);font-size:14px;font-weight:700;margin:6px 0 0}
 .okbox{background:var(--blush);border-radius:4px;padding:14px 16px;margin:14px 0}
 .okbox b{color:var(--berry)}
-.mode{display:inline-flex;flex-wrap:wrap;gap:2px;margin-top:18px;padding:3px;border-radius:999px;border:1.5px solid rgba(239,193,204,.5)}
+.mode{display:inline-flex;flex-wrap:wrap;gap:2px;margin-top:34px;padding:3px;border-radius:999px;border:1.5px solid rgba(239,193,204,.5)}
 .mode button{border:0;background:none;color:var(--pink);padding:8px 16px;border-radius:999px;font-weight:700;min-height:40px;font-size:14px}
 .mode button[aria-pressed=true]{background:var(--pink);color:#4a1420}
 .mode button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
@@ -130,11 +130,24 @@ input[type=number]{width:5.5em;border-radius:10px}
 .seg.busy{background:repeating-linear-gradient(135deg,var(--sand) 0 6px,transparent 6px 12px);color:var(--mut)}
 .seg.free{border:1.5px dashed var(--berry);color:var(--berry);font-weight:700}
 .seg small{font-weight:400}
+.calh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.calh h3{font-size:22px}
+.calh .btn{min-width:44px;padding:8px 14px}
+.calm{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.calm .wd{font-size:12px;font-weight:700;color:var(--mut);padding:4px 0}
+.cd{aspect-ratio:1;min-height:40px;border:1.5px solid transparent;border-radius:10px;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:15px;padding:0}
+.cd.av{background:var(--blush);color:var(--berry)}
+.cd.av i{width:6px;height:6px;border-radius:50%;background:var(--berry)}
+.cd.td{border-color:var(--berry)}
+.cd[aria-pressed=true]{background:var(--berry);color:var(--berryInk)}
+.cd[aria-pressed=true] i{background:var(--berryInk)}
+.cd:disabled{color:var(--mut);opacity:.45;cursor:default;font-weight:400}
+.cd:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--field);color:#fff6f3;padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;max-width:calc(100% - 32px);display:none}
 .f2{display:inline-block;font-size:11px;font-weight:700;background:var(--field);color:var(--pink);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:3px;font-family:'DM Sans',sans-serif}
 .lead{font-size:clamp(28px,4vw,40px);color:var(--berry);margin-bottom:10px}
 .lead .s{font-size:1.1em;color:var(--plum)}
-@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.phone{height:560px}.bottle{display:none}.brand p{padding-right:0}.brand h1{margin-bottom:24px}.brand h1 .s{left:36%;bottom:-.42em}}
+@media(max-width:600px){.mode{margin-top:8px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.phone{height:560px}.bottle{display:none}.brand p{padding-right:0}.brand h1{margin-bottom:24px}.brand h1 .s{left:36%;bottom:-.42em}}
 @media(prefers-reduced-motion:no-preference){.m{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
@@ -283,22 +296,27 @@ function vServicios(){
 function vReserva(){
   const b=S.bk||(S.bk={s:[],date:null,start:null,who:'',cid:'',name:'',tel:'',paid:false,step:1,done:null});
   const tot=b.s.reduce((t,id)=>t+svc(id).d,0),pr=b.s.reduce((t,id)=>t+svc(id).p,0);
-  const steps=`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=b.step?'on':''}"></i>`).join('')}</div>`;
+  const steps=`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=b.step?'on':''}"></i>`).join('')}</div>`;
   let body='';
   if(b.done){const a=S.appts.find(x=>x.id===b.done);body=`<h3 style="font-size:22px">Solicitud enviada</h3><p>${esc(sNames(a))}<br>${fday(a.date)}, ${hm(a.start)}–${hm(a.start+dur(a))}</p><p class="note">La propietaria revisará tu solicitud y te confirmará por WhatsApp. Recibirás un recordatorio ${CFG.cancelH} h antes.</p><div class="row"><button class="btn pri" data-act="view" data-v="avisos">Verla como propietaria</button><button class="btn" data-act="bkreset">Hacer otra reserva</button></div>`}
   else if(b.step===1){body=['Manicura','Pedicura'].map(f=>`<h3 style="font-size:19px;margin:6px 0">${f}</h3>`+S.services.filter(s=>s.f===f).map(s=>`<div class="svc"><input type="checkbox" id="bk-${s.id}" data-act="bksvc" data-id="${s.id}" ${b.s.includes(s.id)?'checked':''}><label for="bk-${s.id}">${esc(s.n)}<br><small style="color:var(--mut)">${s.d} min</small></label><span class="p">${eur(s.p)}</span></div>`).join('')).join('')+`<p class="note" style="margin-top:12px">Puedes elegir varios servicios para la misma sesión, por ejemplo manicura y pedicura.</p>`}
-  else if(b.step===2){const ds=[...Array(15)].map((_,i)=>key(addD(now,i))).filter(k=>hoursOf(k).length);
-    body=`<h3 style="font-size:19px;margin-bottom:10px">Elige día</h3><div class="days">${ds.map(k=>{const n=slots(k,tot).length;return`<button class="chip" data-act="bkday" data-k="${k}" aria-pressed="${b.date===k}" ${n?'':'disabled style="opacity:.4"'}>${sday(k)} <small>${n?n+' horas':'completo'}</small></button>`}).join('')}</div>${b.date&&CFG.special[b.date]?`<p class="note" style="margin-top:10px">${CFG.special[b.date].label}.</p>`:''}`}
-  else if(b.step===3){const sl=slots(b.date,tot),fr=gaps(b.date),seg=[];
+  else if(b.step===2){const m0=new Date(now.getFullYear(),now.getMonth()+(b.m||0),1),last=key(addD(now,30)),fst=(m0.getDay()+6)%7,nd=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),cells=[];
+    for(let i=0;i<fst;i++)cells.push('<span></span>');
+    for(let dd=1;dd<=nd;dd++){const k=key(new Date(m0.getFullYear(),m0.getMonth(),dd)),ok=k>=today&&k<=last&&slots(k,tot).length>0;cells.push(`<button class="cd ${ok?'av':''} ${k===today?'td':''}" data-act="bkday" data-k="${k}" aria-pressed="${b.date===k}" ${ok?'':'disabled'} aria-label="${fday(k)}${ok?', con hueco':', sin hueco'}">${dd}${ok?'<i></i>':''}</button>`)}
+    const MF=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+    body=`<div class="calh"><button class="btn" data-act="bkmon" data-d="-1" ${(b.m||0)<=0?'disabled':''} aria-label="Mes anterior">‹</button><h3>${MF[m0.getMonth()]} ${m0.getFullYear()}</h3><button class="btn" data-act="bkmon" data-d="1" ${(b.m||0)>=1?'disabled':''} aria-label="Mes siguiente">›</button></div>
+    <div class="calm">${['L','M','X','J','V','S','D'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>
+    <p class="note" style="margin-top:10px">Los días marcados tienen hueco para tus ${tot} minutos. Puedes reservar hasta 30 días vista.</p>`;
+    if(b.date){const sl=slots(b.date,tot),fr=gaps(b.date),seg=[];
     for(const[a,e]of hoursOf(b.date)){let cur=b.date===today?Math.min(e,Math.max(a,Math.ceil(nowMin/15)*15)):a;for(const[gs,ge]of fr.filter(g=>g[0]>=a&&g[1]<=e)){if(gs>cur)seg.push([cur,gs,0]);seg.push([gs,ge,1]);cur=ge}if(e>cur)seg.push([cur,e,0])}
-    body=`<h3 style="font-size:19px;margin-bottom:4px">${fday(b.date)}</h3><p class="note">Así está el día. Por privacidad no se muestra nada de las demás citas.</p><div class="tl">${seg.map(([a,e,f])=>`<div class="seg ${f?'free':'busy'}"><span>${hm(a)}–${hm(e)}</span><span>${f?(e-a>=tot?'Libre':'Libre <small>(no caben tus '+tot+' min)</small>'):'Ocupado'}</span></div>`).join('')||'<p class="empty">Ya no quedan horas hoy.</p>'}</div><h3 style="font-size:19px;margin-bottom:4px">Elige hora</h3><p class="note">Horas en las que caben tus ${tot} minutos.</p><div class="times">${sl.map(t=>`<button class="chip" data-act="bktime" data-t="${t}" aria-pressed="${b.start===t}">${hm(t)}</button>`).join('')}</div>`}
+    body+=`<h3 style="font-size:19px;margin:18px 0 4px" id="bkdayh">${fday(b.date)}</h3>${CFG.special[b.date]?`<p class="note">${CFG.special[b.date].label}.</p>`:''}<p class="note">Así está el día. Por privacidad no se muestra nada de las demás citas.</p><div class="tl">${seg.map(([a,e,f])=>`<div class="seg ${f?'free':'busy'}"><span>${hm(a)}–${hm(e)}</span><span>${f?(e-a>=tot?'Libre':'Libre <small>(no caben tus '+tot+' min)</small>'):'Ocupado'}</span></div>`).join('')||'<p class="empty">Ya no quedan horas hoy.</p>'}</div><h3 style="font-size:19px;margin-bottom:4px">Elige hora</h3><p class="note">Horas en las que caben tus ${tot} minutos.</p><div class="times">${sl.map(t=>`<button class="chip" data-act="bktime" data-t="${t}" aria-pressed="${b.start===t}">${hm(t)}</button>`).join('')}</div>`}}
   else{body=`<h3 style="font-size:19px;margin-bottom:10px">Tus datos</h3><div class="row" style="margin-bottom:12px"><button class="chip" data-act="bkwho" data-v="old" aria-pressed="${b.who==='old'}">Ya he venido antes</button><button class="chip" data-act="bkwho" data-v="new" aria-pressed="${b.who==='new'}">Es mi primera vez</button></div>
     ${b.who==='old'?`<label for="bkotel" class="note" style="display:block;margin:0 0 4px">Escribe tu teléfono. En la app real te llega un código por WhatsApp para confirmar que eres tú.</label><input type="tel" id="bkotel" placeholder="Teléfono (WhatsApp)" value="${esc(b.otel||'')}" style="width:100%" autocomplete="off">
     ${b.cid?`<p style="margin:10px 0 0;color:var(--ok);font-weight:700">Hola, ${esc(cli(b.cid).n.split(' ')[0])}. Te hemos reconocido.</p>`:(b.otel||'').replace(/\D/g,'').length>=9?'<p class="err">No encontramos ese teléfono. Si es tu primera vez, elige «Es mi primera vez».</p>':`<button class="btn" data-act="bkdemo" style="margin-top:10px">Usar un teléfono de ejemplo (demo)</button>`}`:''}
     ${b.who==='new'?`<div style="display:grid;gap:8px"><input type="text" id="bkname" placeholder="Nombre y apellido" value="${esc(b.name)}" aria-label="Nombre"><input type="tel" id="bktel" placeholder="Teléfono (WhatsApp)" value="${esc(b.tel)}" aria-label="Teléfono"></div><div class="panel" style="margin-top:12px;background:var(--blush)"><b>Anticipo de ${eur(CFG.deposit)}</b><p class="note" style="margin:4px 0 8px">Para la primera visita pedimos un anticipo que se descuenta del precio. Se devuelve si cancelas con más de ${CFG.cancelH} h.</p>${b.paid?'<b style="color:var(--ok)">Pagado</b>':`<button class="btn" data-act="bkpay">Pagar ${eur(CFG.deposit)} (simulado)</button>`}</div>`:''}`}
-  const can=b.step===1?b.s.length:b.step===2?b.date:b.step===3?b.start!=null:(b.who==='old'&&b.cid)||(b.who==='new'&&b.paid);
+  const can=b.step===1?b.s.length:b.step===2?b.date&&b.start!=null:(b.who==='old'&&b.cid)||(b.who==='new'&&b.paid);
   return`<p class="note" style="text-align:center">Así ve la clienta el enlace que recibe por WhatsApp o en la bio de Instagram.</p><div class="book"><header><h2>Reserva <span class="s">tu cita</span></h2><p class="note" style="margin:4px 0 0">Ale Nails · manicura y pedicura</p>${steps}</header><div class="body">${body}</div>
-  ${b.done?'':`<div class="sum"><span>${b.s.length?`<b>${tot} min · ${eur(pr)}</b>`:'<span class="note" style="margin:0">Elige al menos un servicio</span>'}${b.start!=null&&b.step>=3?`<br><small>${sday(b.date)} a las ${hm(b.start)}</small>`:''}</span><span class="row">${b.step>1?'<button class="btn" data-act="bkback">Atrás</button>':''}<button class="btn pri" data-act="bknext" ${can?'':'disabled'}>${b.step===4?'Enviar solicitud':'Continuar'}</button></span></div>`}</div>`}
+  ${b.done?'':`<div class="sum"><span>${b.s.length?`<b>${tot} min · ${eur(pr)}</b>`:'<span class="note" style="margin:0">Elige al menos un servicio</span>'}${b.start!=null&&b.step>=2?`<br><small>${sday(b.date)} a las ${hm(b.start)}</small>`:''}</span><span class="row">${b.step>1?'<button class="btn" data-act="bkback">Atrás</button>':''}<button class="btn pri" data-act="bknext" ${can?'':'disabled'}>${b.step===3?'Enviar solicitud':'Continuar'}</button></span></div>`}</div>`}
 
 /* ---------- WhatsApp simulation ---------- */
 let acts=[];
@@ -387,14 +405,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
     log(`Creaste una cita para ${c.n}: ${sday(a.date)} ${hm(a.start)} (${sNames(a)}). WhatsApp enviado: «Tu cita del ${sday(a.date)} a las ${hm(a.start)} está confirmada».`);
     S.drawer=null;toast(`Cita creada para ${c.n.split(' ')[0]}: ${sday(a.date)} a las ${hm(a.start)}.`);render();break}
   case'bksvc':{const s=S.bk.s,i=s.indexOf(d.id);i<0?s.push(d.id):s.splice(i,1);S.bk.date=null;S.bk.start=null;render();break}
-  case'bkday':S.bk.date=d.k;S.bk.start=null;S.bk.step=3;render();break;
-  case'bktime':S.bk.start=+d.t;render();break;
+  case'bkday':S.bk.date=d.k;S.bk.start=null;render();{const h=$('#bkdayh');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}break;
+  case'bkmon':S.bk.m=Math.max(0,Math.min(1,(S.bk.m||0)+Number(d.d)));render();break;
+  case'bktime':{S.bk.start=+d.t;const y=window.scrollY;render();window.scrollTo(0,y);break}
   case'bkwho':S.bk.who=d.v;render();break;
   case'bkdemo':{const c=S.clients.find(c=>c.cat!=='nueva');S.bk.otel=c.tel;S.bk.cid=c.id;render();break}
   case'bkpay':S.bk.name=($('#bkname')||{}).value||S.bk.name;S.bk.tel=($('#bktel')||{}).value||S.bk.tel;S.bk.paid=true;render();break;
   case'bkback':S.bk.step--;render();break;
   case'bkreset':S.bk=null;render();break;
-  case'bknext':{const b=S.bk;if(b.step<4){b.step++;render();break}
+  case'bknext':{const b=S.bk;if(b.step<3){b.step++;render();break}
     let cid=b.cid;if(b.who==='new'){const nm=(($('#bkname')||{}).value||b.name).trim()||'Clienta nueva';cid='c'+(++S.seq);S.clients.push({id:cid,n:nm,cat:'nueva',tel:(($('#bktel')||{}).value||b.tel)||'600 555 000',note:'Reservó por el enlace'})}
     const a={id:'a'+(++S.seq),c:cid,s:[...b.s],date:b.date,start:b.start,st:'pendiente',dep:b.who==='new'?'pagado':null};S.appts.push(a);b.done=a.id;log(`Nueva solicitud de ${cli(cid).n} por el enlace: ${sday(a.date)} ${hm(a.start)}.`);render();break}
   case'scn':chatStart(d.v);render();break;
