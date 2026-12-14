@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ale Nails agenda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Lilita+One&family=Ms+Madi&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8efe8,#240a11);--ink:light-dark(#3d0f1a,#f8e6ea);--mut:light-dark(#7d5560,#d2b0b9);--line:light-dark(#ead6d1,#542331);--berry:light-dark(#5a1525,#f0b8c6);--berryInk:light-dark(#fff6f3,#2a0d14);--field:light-dark(#4a1420,#3a0e18);--pink:#efc1cc;--blush:light-dark(#f3dde2,#3d1520);--blush2:light-dark(#e9c3cc,#5a2030);--plum:light-dark(#9a6a47,#e6c3a2);--plumbg:light-dark(#efdcc8,#3b2a1d);--gold:light-dark(#9a6a1c,#e6be6a);--goldbg:light-dark(#f4e5c9,#3b2f18);--ok:light-dark(#3f6b4a,#8fd1a6);--card:light-dark(#fffaf6,#32111a);--sand:light-dark(#efdfcf,#3b2419)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'DM Sans',system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-family:'Lilita One','Arial Rounded MT Bold',sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:0;line-height:1;margin:0}
+.s{font-family:'Ms Madi',cursive;text-transform:none;font-weight:400;letter-spacing:0}
+.top{background:var(--field);color:#fff6f3;padding:20px max(4vw,16px) 18px;position:relative;overflow:hidden}
+.brand{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px}
+.brand h1{font-size:clamp(56px,11vw,128px);color:var(--pink);line-height:.88;position:relative}
+.brand h1 .s{position:absolute;left:38%;bottom:-.16em;font-size:.55em;color:#fff6f3;transform:rotate(-6deg);white-space:nowrap}
+.brand p{margin:0 0 6px;opacity:.85;font-size:14px;max-width:26em;padding-right:84px}
+.bottle{position:absolute;right:max(4vw,16px);top:14px;width:64px;height:86px;opacity:.9}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:26px 0 16px}
+.stat{border:1.5px solid rgba(239,193,204,.35);border-radius:4px;padding:10px 14px}
+.stat b{display:block;font-size:26px;font-family:'Lilita One',sans-serif;font-weight:400;color:var(--pink);white-space:nowrap}
+.stat span{font-size:13px;opacity:.9}
+nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+nav button{flex:none;background:none;border:1.5px solid rgba(239,193,204,.5);color:var(--pink);padding:9px 16px;border-radius:999px;font-weight:700;min-height:44px;font-size:14px}
+nav button[aria-current=true]{background:var(--pink);color:#4a1420;border-color:var(--pink)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:10px;background:#fff6f3;color:#4a1420;font-size:12px;margin-left:6px;text-align:center}
+main{padding:24px max(4vw,16px) 48px;max-width:1280px;margin:0 auto}
+.note{font-size:13px;color:var(--mut);margin:0 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1.5px solid var(--berry);background:transparent;color:var(--berry);border-radius:999px;padding:9px 18px;min-height:44px;font-weight:700;font-size:14px}
+.btn.pri{background:var(--berry);color:var(--berryInk)}
+.btn.ok{background:var(--berry);border-color:var(--berry);color:var(--berryInk)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,nav button:focus-visible,.chip:focus-visible,.qr button:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--berry);color:var(--berryInk);border-color:var(--berry)}
+.chip small{font-weight:400;opacity:.8}
+.cat{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.cat.premium{background:var(--field);color:var(--pink)}
+.cat.normal{background:var(--sand);color:var(--mut)}
+.cat.nueva{background:var(--blush2);color:var(--berry)}
+.wk{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.wk h2{font-size:clamp(28px,4vw,44px);color:var(--berry)}
+.cal{overflow-x:auto;border-radius:4px;background:var(--card);box-shadow:0 0 0 1.5px var(--line)}
+.grid{display:grid;grid-template-columns:52px repeat(6,minmax(138px,1fr));min-width:880px}
+.dh{position:sticky;top:0;padding:10px 8px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);font-family:'Lilita One',sans-serif;text-transform:uppercase;font-size:16px;background:var(--card);z-index:2}
+.dh.today{background:var(--field);color:var(--pink)}
+.dh small{display:block;font-family:'DM Sans',sans-serif;text-transform:none;color:var(--mut);font-size:12px}
+.dh.today small{color:#f8e6ea}
+.tcol{position:relative;border-right:1px solid var(--line)}
+.tcol span{position:absolute;right:6px;font-size:12px;color:var(--mut);transform:translateY(-50%)}
+.day{position:relative;border-left:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0 59px,var(--line) 59px 60px)}
+.day.today{background-color:color-mix(in srgb,var(--blush) 55%,transparent)}
+.off{position:absolute;left:0;right:0;background:repeating-linear-gradient(135deg,var(--sand) 0 6px,transparent 6px 12px);color:var(--mut);font-size:12px;display:grid;place-items:center}
+.ap{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;position:absolute;left:4px;right:4px;border-radius:4px;padding:3px 7px;font-size:12px;line-height:1.3;overflow:hidden;text-align:left;border:0;border-left:4px solid var(--berry);background:var(--blush2);color:var(--ink)}
+.ap.ped{border-left-color:var(--plum);background:var(--plumbg)}
+.ap.pend{background:repeating-linear-gradient(135deg,var(--goldbg) 0 6px,var(--card) 6px 12px);border-left-color:var(--gold)}
+.ap.past{opacity:.5}
+.ap b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gap{display:flex;flex-direction:column;justify-content:flex-start;position:absolute;left:4px;right:4px;border:1.5px dashed var(--berry);border-radius:4px;background:transparent;color:var(--berry);font-size:12px;font-weight:700;padding:2px 6px;text-align:left;overflow:hidden}
+.now{position:absolute;left:0;right:0;border-top:2px solid var(--berry);z-index:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:34px 22px;align-items:start;padding-top:18px}
+.panel{position:relative;border-radius:4px;padding:20px;background:var(--blush)}
+.panel:nth-child(2n){background:var(--sand)}
+.panel[data-tab]::before{content:attr(data-tab);position:absolute;left:24px;top:-24px;height:24px;padding:4px 14px 0;border-radius:4px 4px 0 0;background:inherit;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--berry)}
+.panel h3{font-size:26px;margin-bottom:12px;color:var(--berry)}
+.item{border-top:1px solid color-mix(in srgb,var(--berry) 18%,transparent);padding:12px 0}
+.item:first-of-type{border-top:0;padding-top:0}
+.item p{margin:2px 0;font-size:14px;color:var(--mut)}
+.empty{color:var(--mut);font-size:14px;margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid color-mix(in srgb,var(--berry) 15%,transparent);vertical-align:middle}
+th{font-size:13px;color:var(--mut);font-weight:700}
+td.n,th.n{text-align:right;white-space:nowrap}
+input[type=text],input[type=tel],input[type=number],input[type=search],select{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;min-height:44px;font-size:16px}
+input[type=number]{width:5.5em;border-radius:10px}
+.book{max-width:520px;margin:0 auto;border-radius:4px;overflow:hidden;background:var(--card);box-shadow:0 0 0 1.5px var(--line)}
+.book header{background:var(--field);color:#fff6f3;padding:22px 22px 18px}
+.book header h2{font-size:40px;color:var(--pink)}
+.book header h2 .s{color:#fff6f3;font-size:.9em;margin-left:6px}
+.book header .note{color:#f3d3db}
+.book .body{padding:20px 22px}
+.book .body h3{color:var(--berry)}
+.steps{display:flex;gap:6px;margin-top:12px}
+.steps i{flex:1;height:4px;border-radius:2px;background:rgba(239,193,204,.3)}
+.steps i.on{background:var(--pink)}
+.svc{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.svc input{width:22px;height:22px;accent-color:#5a1525}
+.svc label{flex:1;cursor:pointer}
+.svc .p{white-space:nowrap;font-weight:700}
+.sum{position:sticky;bottom:0;background:var(--blush);padding:12px 22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.days,.times{display:flex;flex-wrap:wrap;gap:8px}
+.phone{max-width:400px;margin:0 auto;border:8px solid var(--field);border-radius:34px;overflow:hidden;background:var(--sand);display:flex;flex-direction:column;height:640px}
+.phone header{background:var(--field);color:#fff6f3;padding:12px 16px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:86%;padding:9px 12px;border-radius:14px 14px 14px 4px;font-size:14px;background:var(--card)}
+.m.me{align-self:flex-end;background:var(--blush2);border-radius:14px 14px 4px 14px}
+.m.sys{align-self:center;background:none;color:var(--mut);font-size:12px;text-align:center}
+.m ul{margin:6px 0;padding-left:18px}
+.qr{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.qr button{border:1.5px solid var(--berry);background:var(--card);color:var(--berry);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;min-height:40px}
+.drawer{position:fixed;inset:0;background:rgba(40,8,16,.5);display:none;z-index:20}
+.drawer.open{display:block}
+.drawer .in{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--bg);padding:22px;overflow-y:auto;border-left:6px solid var(--field)}
+.drawer h3{font-size:32px;margin-bottom:8px;color:var(--berry)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px;margin:12px 0}
+.kv dt{color:var(--mut)}.kv dd{margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--field);color:#fff6f3;padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;max-width:calc(100% - 32px);display:none}
+.f2{display:inline-block;font-size:11px;font-weight:700;background:var(--field);color:var(--pink);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:3px;font-family:'DM Sans',sans-serif}
+.lead{font-size:clamp(28px,4vw,40px);color:var(--berry);margin-bottom:10px}
+.lead .s{font-size:1.1em;color:var(--plum)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.phone{height:560px}.bottle{display:none}.brand p{padding-right:0}.brand h1{margin-bottom:24px}.brand h1 .s{left:36%;bottom:-.42em}}
+@media(prefers-reduced-motion:no-preference){.m{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="bottle" viewBox="0 0 64 86" fill="none" stroke="#efc1cc" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="22" y="4" width="20" height="26" rx="3"/><path d="M18 30h28v6H18z"/><path d="M14 36h36a6 6 0 0 1 6 6v32a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8V42a6 6 0 0 1 6-6z"/><path d="M16 50c6 4 26 4 32 0"/><path d="M50 10l6-4M52 18h7"/></svg>
+  <div class="brand"><h1>Ale Nails<span class="s">tu agenda</span></h1><p>Demo con datos ficticios. WhatsApp y pagos están simulados.</p></div>
+  <div class="stats" id="stats"></div>
+  <nav id="nav" aria-label="Secciones"></nav>
+</header>
+<main id="main"></main>
+<div class="drawer" id="drawer"><div class="in" id="drawerIn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pk=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const hm=m=>Math.floor(m/60)+':'+pad(m%60);
+const tm=s=>{const[h,m]=s.split(':').map(Number);return h*60+m};
+const DN=['dom','lun','mar','mié','jue','vie','sáb'];
+const DL=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const MN=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const fday=k=>{const d=pk(k);return DL[d.getDay()]+' '+d.getDate()+' de '+MN[d.getMonth()]};
+const sday=k=>{const d=pk(k);return DN[d.getDay()]+' '+d.getDate()};
+const eur=n=>(Math.round(n*100)/100).toLocaleString('es-ES')+' €';
+
+const now=new Date(),today=key(now),nowMin=now.getHours()*60+now.getMinutes();
+const monday=addD(new Date(now.getFullYear(),now.getMonth(),now.getDate()),-((now.getDay()+6)%7));
+const off=n=>key(addD(monday,n));
+
+const CFG={hours:{1:[[570,840],[960,1200]],2:[[570,840],[960,1200]],3:[[570,840],[960,1200]],4:[[570,840],[960,1200]],5:[[570,840],[960,1200]],6:[[570,840]]},special:{[off(9)]:{h:[[570,840]],label:'Horario especial: solo mañana'}},buffer:10,step:15,deposit:10,cancelH:24,nearDays:7};
+const hoursOf=k=>CFG.special[k]?CFG.special[k].h:(CFG.hours[pk(k).getDay()]||[]);
+
+const S={view:'agenda',week:0,cat:'todas',q:'',
+services:[
+{id:'mb',f:'Manicura',n:'Manicura básica',d:30,p:15},
+{id:'ms',f:'Manicura',n:'Manicura semipermanente',d:45,p:22},
+{id:'mp',f:'Manicura',n:'Manicura permanente (gel)',d:75,p:30},
+{id:'ma',f:'Manicura',n:'Alargamiento de uñas',d:120,p:45},
+{id:'mr',f:'Manicura',n:'Relleno',d:90,p:35},
+{id:'mx',f:'Manicura',n:'Retirada de producto',d:20,p:8},
+{id:'pb',f:'Pedicura',n:'Pedicura básica',d:45,p:20},
+{id:'ps',f:'Pedicura',n:'Pedicura semipermanente',d:60,p:28}],
+clients:[],appts:[],pens:[],log:[],bk:null,chat:null,drawer:null,seq:100};
+
+const names='Lucía Herrera|Carmen Ortega|Elena Ruiz|Sofía Navarro|Rocío Benítez|Marta Gil|Paula Romero|Laura Castillo|Andrea Molina|Irene Vidal|Nuria Campos|Raquel Soler|Beatriz Lara|Silvia Mora|Cristina Peña|Alba Prieto|Claudia Ferrer|Marina Cano|Eva Prados|Julia Sanz|Teresa Vega|Lorena Díaz|Inés Marín|Ana Fuentes|Pilar Ríos|Mónica León|Verónica Gil|Sara Blanco|Natalia Rey|Celia Mora'.split('|');
+const notes={c1:'Siempre diseño en anular',c2:'Prefiere primera hora',c3:'Alergia a un tipo de gel',c16:'Escribió por Instagram',c17:'Primera visita'};
+S.clients=names.map((n,i)=>({id:'c'+(i+1),n,cat:i<5?'premium':i===15||i===16?'nueva':'normal',tel:'600 555 '+pad(i+10)+'0',note:notes['c'+(i+1)]||''}));
+S.clients.forEach((c,i)=>{if(i>16)c.cat='normal'});
+[[0,'9:30',['ma'],'c1'],[0,'11:40',['ms'],'c6'],[0,'12:40',['ps'],'c7'],[0,'16:00',['mp'],'c8'],[0,'17:30',['mr'],'c13'],
+[1,'9:30',['ms','pb'],'c9'],[1,'11:15',['mr'],'c14'],[1,'16:00',['ma'],'c11'],[1,'18:15',['mb'],'c15'],
+[2,'10:00',['mp'],'c10'],[2,'11:30',['ms'],'c12'],[2,'16:30',['pb'],'c18'],[2,'17:30',['ps','mb'],'c19'],
+[3,'9:30',['mr'],'c20'],[3,'11:15',['ms'],'c21'],[3,'12:15',['ps'],'c3'],[3,'16:00',['ma'],'c22'],[3,'18:15',['mp'],'c23'],
+[4,'9:30',['ms'],'c24'],[4,'10:30',['ma'],'c17','pendiente','pagado'],[4,'16:00',['ms','pb'],'c25'],[4,'17:45',['mr'],'c26'],
+[5,'9:30',['mp'],'c27'],[5,'11:00',['ps'],'c28'],[5,'12:15',['ms'],'c29'],
+[7,'9:30',['ma'],'c30'],[7,'16:00',['ms'],'c6'],[8,'12:00',['ps'],'c7'],[9,'10:00',['mp'],'c4'],[9,'12:00',['mb'],'c12'],
+[10,'17:00',['ms'],'c10','pendiente'],[11,'16:00',['ms','ps'],'c16','pendiente','pendiente'],[12,'9:30',['ma'],'c13']
+].forEach(([o,t,s,c,st,dep],i)=>S.appts.push({id:'a'+i,c,s,date:off(o),start:tm(t),st:st||'confirmada',dep:dep||null}));
+
+const svc=id=>S.services.find(s=>s.id===id);
+const cli=id=>S.clients.find(c=>c.id===id);
+const dur=a=>a.s.reduce((t,id)=>t+svc(id).d,0);
+const price=a=>a.s.reduce((t,id)=>t+svc(id).p,0);
+const sNames=a=>a.s.map(id=>svc(id).n).join(' + ');
+const live=()=>S.appts.filter(a=>a.st!=='cancelada');
+const past=a=>a.date<today||(a.date===today&&a.start+dur(a)<=nowMin);
+const at=a=>{const d=pk(a.date);d.setMinutes(a.start);return d};
+const dayAppts=k=>live().filter(a=>a.date===k).sort((x,y)=>x.start-y.start);
+const fits=(k,t,d,ex)=>{if(k<today||(k===today&&t<nowMin))return false;if(!hoursOf(k).some(([a,b])=>t>=a&&t+d<=b))return false;return !dayAppts(k).some(a=>a.id!==ex&&t<a.start+dur(a)+CFG.buffer&&t+d+CFG.buffer>a.start)};
+const slots=(k,d)=>{const r=[];for(const[a,b]of hoursOf(k))for(let t=a;t+d<=b;t+=CFG.step)if(fits(k,t,d))r.push(t);return r};
+const gaps=k=>{const r=[],ap=dayAppts(k);for(const[a,b]of hoursOf(k)){let cur=a;const inside=ap.filter(x=>x.start<b&&x.start+dur(x)>a);for(const x of inside){const e=x.start-CFG.buffer;if(e-cur>=20)r.push([cur,e]);cur=Math.max(cur,x.start+dur(x)+CFG.buffer)}if(b-cur>=20)r.push([cur,b])}
+  return r.map(([s,e])=>{if(k===today&&s<nowMin){const ns=Math.ceil(nowMin/15)*15;return[ns,e]}return[s,e]}).filter(([s,e])=>k>=today&&e-s>=20)};
+const near=(cid,k)=>live().find(a=>a.c===cid&&Math.abs((pk(a.date)-pk(k))/864e5)<=CFG.nearDays);
+const isNew=cid=>!S.appts.some(a=>a.c===cid&&a.st==='confirmada'&&past(a));
+
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',3200)};
+const log=t=>S.log.unshift({t,when:hm(new Date().getHours()*60+new Date().getMinutes())});
+
+function cancel(a,late,via){a.st='cancelada';
+  if(late){S.pens.push({id:'p'+(++S.seq),a:a.id,amount:price(a),done:null});log(`${cli(a.c).n} canceló ${sday(a.date)} ${hm(a.start)} con menos de ${CFG.cancelH} h (${via}). Penalización pendiente de tu decisión.`)}
+  else log(`${cli(a.c).n} canceló ${sday(a.date)} ${hm(a.start)} a tiempo (${via}). Sin coste.`);
+  log(`El hueco de ${sday(a.date)} ${hm(a.start)} vuelve a estar libre en el enlace de reserva.`)}
+
+/* ---------- views ---------- */
+const VIEWS=[['agenda','Agenda'],['avisos','Solicitudes y avisos'],['clientas','Clientas'],['servicios','Servicios y horario'],['reserva','Enlace de reserva'],['whatsapp','WhatsApp']];
+function renderTop(){
+  const td=dayAppts(today),pend=S.appts.filter(a=>a.st==='pendiente').length+S.pens.filter(p=>!p.done).length;
+  const free=gaps(today).reduce((t,[s,e])=>t+e-s,0);
+  $('#stats').innerHTML=[[td.length,'citas hoy'],[hm(free).replace(':','h ')+'m','libre hoy'],[eur(td.reduce((t,a)=>t+price(a),0)),'previsto hoy'],[pend,'pendientes de ti']].map(([b,s])=>`<div class="stat"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  $('#nav').innerHTML=VIEWS.map(([id,l])=>`<button data-act="view" data-v="${id}" aria-current="${S.view===id}">${l}${id==='avisos'&&pend?`<span class="badge">${pend}</span>`:''}</button>`).join('')}
+
+function vAgenda(){
+  const PX=1,T0=570,T1=1200,H=(T1-T0)*PX,days=[0,1,2,3,4,5].map(i=>key(addD(monday,S.week*7+i)));
+  const ticks=[];for(let t=600;t<T1;t+=60)ticks.push(t);
+  const col=k=>{const hrs=hoursOf(k);let off='';
+    const closed=[];let cur=T0;for(const[a,b]of hrs){if(a>cur)closed.push([cur,a]);cur=b}if(cur<T1)closed.push([cur,T1]);
+    off=closed.map(([a,b])=>`<div class="off" style="top:${(a-T0)*PX}px;height:${(b-a)*PX}px">${b-a>=60?(hrs.length&&a<T1&&b<=hrs[hrs.length-1][0]?'Descanso':'Cerrado'):''}</div>`).join('');
+    const aps=dayAppts(k).map(a=>{const ped=a.s.every(id=>svc(id).f==='Pedicura');return`<button class="ap ${ped?'ped':''} ${a.st==='pendiente'?'pend':''} ${past(a)?'past':''}" style="top:${(a.start-T0)*PX}px;height:${dur(a)*PX-2}px" data-act="appt" data-id="${a.id}"><b>${hm(a.start)} ${esc(cli(a.c).n.split(' ')[0])}</b>${esc(sNames(a))}</button>`}).join('');
+    const gp=gaps(k).map(([s,e])=>{const n=S.services.filter(x=>x.d<=e-s).length;return`<button class="gap" style="top:${(s-T0)*PX+1}px;height:${(e-s)*PX-2}px" data-act="gap" data-k="${k}" data-s="${s}" data-e="${e}">Libre ${e-s} min${e-s>=40?`<br><span style="font-weight:400">caben ${n} servicios</span>`:''}</button>`}).join('');
+    const nl=k===today&&nowMin>T0&&nowMin<T1?`<div class="now" style="top:${(nowMin-T0)*PX}px"></div>`:'';
+    return`<div class="day ${k===today?'today':''}" style="height:${H}px">${off}${gp}${aps}${nl}</div>`};
+  const first=pk(days[0]),last=pk(days[5]);
+  return`<div class="wk"><h2>Semana del ${first.getDate()} ${MN[first.getMonth()]} al ${last.getDate()} ${MN[last.getMonth()]}</h2><div class="row"><button class="btn" data-act="week" data-d="-1">Anterior</button><button class="btn" data-act="week" data-d="0">Hoy</button><button class="btn" data-act="week" data-d="1">Siguiente</button></div></div>
+  <p class="note">Toca una cita para ver detalles o simular una cancelación. Toca un hueco libre para ver qué servicios caben. Los huecos ya descuentan ${CFG.buffer} min de margen entre clientas.</p>
+  <div class="cal"><div class="grid"><div class="dh"></div>${days.map(k=>`<div class="dh ${k===today?'today':''}">${sday(k)}<small>${CFG.special[k]?'Horario especial':dayAppts(k).length+' citas'}</small></div>`).join('')}
+  <div class="tcol" style="height:${H}px">${ticks.map(t=>`<span style="top:${(t-T0)*PX}px">${hm(t)}</span>`).join('')}</div>${days.map(col).join('')}</div></div>
+  <div class="legend"><span><i style="background:var(--blush2);border-left:4px solid var(--berry)"></i>Manicura</span><span><i style="background:var(--plumbg);border-left:4px solid var(--plum)"></i>Pedicura</span><span><i style="background:var(--goldbg);border-left:4px solid var(--gold)"></i>Pendiente de aprobar</span><span><i style="border:1.5px dashed var(--berry)"></i>Hueco libre</span></div>`}
+
+function vAvisos(){
+  const req=S.appts.filter(a=>a.st==='pendiente').sort((x,y)=>at(x)-at(y));
+  const pens=S.pens.filter(p=>!p.done);
+  const up=live().filter(a=>a.st==='confirmada'&&at(a)>now&&at(a)-now<72*36e5).sort((x,y)=>at(x)-at(y));
+  return`<div class="cols">
+  <section class="panel" data-tab="Apruebas tú"><h3>Solicitudes de cita</h3>${req.length?req.map(a=>{const c=cli(a.c);return`<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(c.n)}</b><span class="cat ${c.cat}">${c.cat}</span></div><p>${esc(sNames(a))}</p><p>${fday(a.date)}, ${hm(a.start)}–${hm(a.start+dur(a))} · ${eur(price(a))}</p>${a.dep?`<p>Anticipo de ${eur(CFG.deposit)}: <b style="color:${a.dep==='pagado'?'var(--ok)':'var(--gold)'}">${a.dep}</b></p>`:''}<div class="row" style="margin-top:8px"><button class="btn ok" data-act="approve" data-id="${a.id}" ${a.dep==='pendiente'?'disabled title="Falta el anticipo"':''}>Aprobar</button><button class="btn" data-act="reject" data-id="${a.id}">Rechazar</button>${a.dep==='pendiente'?`<button class="btn" data-act="paydep" data-id="${a.id}">Simular pago del anticipo</button>`:''}</div></div>`}).join(''):'<p class="empty">No hay solicitudes pendientes.</p>'}</section>
+  <section class="panel" data-tab="Cancelaciones"><h3>Penalizaciones por decidir</h3>${pens.length?pens.map(p=>{const a=S.appts.find(x=>x.id===p.a),c=cli(a.c);return`<div class="item"><div class="row" style="justify-content:space-between"><b>${esc(c.n)}</b><span class="cat ${c.cat}">${c.cat}</span></div><p>Canceló con menos de ${CFG.cancelH} h la cita del ${fday(a.date)}, ${hm(a.start)} (${eur(p.amount)}).</p><div class="row" style="margin-top:8px"><button class="btn" data-act="pen" data-id="${p.id}" data-v="0">No cobrar</button><button class="btn" data-act="pen" data-id="${p.id}" data-v="50">Cobrar 50 %</button><button class="btn" data-act="pen" data-id="${p.id}" data-v="100">Cobrar 100 %</button></div></div>`}).join(''):'<p class="empty">Nada pendiente. Prueba a cancelar una cita desde la agenda o desde WhatsApp.</p>'}</section>
+  <section class="panel" data-tab="Automático"><h3>Recordatorios programados</h3><p class="note">Se envían por WhatsApp ${CFG.cancelH} h antes de cada cita, con botones para confirmar o cancelar.</p>${up.length?up.slice(0,8).map(a=>{const r=new Date(at(a)-CFG.cancelH*36e5),sent=r<=now;return`<div class="item"><b>${esc(cli(a.c).n)}</b><p>Cita ${fday(a.date)}, ${hm(a.start)}</p><p>Recordatorio: ${sday(key(r))} ${hm(r.getHours()*60+r.getMinutes())} · <b style="color:${sent?'var(--ok)':'var(--mut)'}">${sent?'enviado':'programado'}</b></p></div>`}).join(''):'<p class="empty">No hay citas en las próximas 72 horas.</p>'}</section>
+  <section class="panel" data-tab="Historial"><h3>Actividad</h3>${S.log.length?S.log.slice(0,12).map(l=>`<div class="item"><p style="color:var(--ink)">${esc(l.t)}</p><p>${l.when}</p></div>`).join(''):'<p class="empty">Aquí aparecerán los mensajes enviados y los cambios.</p>'}</section></div>`}
+
+function vClientas(){
+  const q=S.q.toLowerCase(),list=S.clients.filter(c=>(S.cat==='todas'||c.cat===S.cat)&&c.n.toLowerCase().includes(q));
+  const cnt=k=>S.clients.filter(c=>k==='todas'||c.cat===k).length;
+  return`<div class="wk"><h2>Mis <span class="s" style="color:var(--plum)">clientas</span></h2><input type="search" id="q" placeholder="Buscar por nombre" value="${esc(S.q)}" aria-label="Buscar clienta"></div>
+  <div class="row" style="margin-bottom:12px">${['todas','premium','normal','nueva'].map(k=>`<button class="chip" data-act="cat" data-v="${k}" aria-pressed="${S.cat===k}">${k[0].toUpperCase()+k.slice(1)} <small>${cnt(k)}</small></button>`).join('')}</div>
+  <p class="note">La categoría la decides tú. Una clienta nueva paga anticipo hasta su primera visita. En la fase 2, las premium reciben antes los huecos que se liberen.</p>
+  <div class="panel" style="padding:6px 14px;background:var(--card);box-shadow:0 0 0 1.5px var(--line)"><table class="stack"><thead><tr><th>Clienta</th><th>Categoría</th><th>Teléfono</th><th>Próxima cita</th><th>Notas</th></tr></thead><tbody>
+  ${list.map(c=>{const nx=live().filter(a=>a.c===c.id&&!past(a)).sort((x,y)=>at(x)-at(y))[0];return`<tr><td data-l="Clienta"><b>${esc(c.n)}</b></td><td data-l="Categoría"><select id="cat-${c.id}" data-act="setcat" data-id="${c.id}" aria-label="Categoría de ${esc(c.n)}">${['premium','normal','nueva'].map(k=>`<option ${c.cat===k?'selected':''}>${k}</option>`).join('')}</select></td><td data-l="Teléfono" style="white-space:nowrap">${c.tel}</td><td data-l="Próxima cita">${nx?`${sday(nx.date)} ${hm(nx.start)}${nx.st==='pendiente'?' (pendiente)':''}`:'—'}</td><td data-l="Notas">${esc(c.note)}</td></tr>`}).join('')||'<tr><td colspan="5">Ninguna clienta coincide.</td></tr>'}</tbody></table></div>`}
+
+function vServicios(){
+  const days=[1,2,3,4,5,6].map(i=>[DL[i],(CFG.hours[i]||[]).map(([a,b])=>hm(a)+'–'+hm(b)).join(' y ')||'Cerrado']);
+  const next7=[...Array(7)].map((_,i)=>key(addD(now,i)));
+  return`<div class="cols"><section class="panel" data-tab="Provisional"><h3>Catálogo</h3><p class="note">Cambia una duración o un precio y verás cómo se recalculan los huecos de la agenda y del enlace de reserva.</p>
+  <table><thead><tr><th>Servicio</th><th class="n">Min</th><th class="n">Precio €</th><th class="n">Huecos 7 días</th></tr></thead><tbody>
+  ${S.services.map(s=>`<tr><td>${esc(s.n)}<br><small style="color:var(--mut)">${s.f}</small></td><td class="n"><input type="number" id="d-${s.id}" min="10" step="5" value="${s.d}" data-act="sd" data-id="${s.id}" aria-label="Duración de ${esc(s.n)}"></td><td class="n"><input type="number" id="p-${s.id}" min="0" step="1" value="${s.p}" data-act="sp" data-id="${s.id}" aria-label="Precio de ${esc(s.n)}"></td><td class="n">${next7.reduce((t,k)=>t+slots(k,s.d).length,0)}</td></tr>`).join('')}</tbody></table></section>
+  <section class="panel" data-tab="Configuración"><h3>Horario y normas</h3><table><tbody>${days.map(([d,h])=>`<tr><td>${d[0].toUpperCase()+d.slice(1)}</td><td class="n">${h}</td></tr>`).join('')}<tr><td>Domingo</td><td class="n">Cerrado</td></tr></tbody></table>
+  <dl class="kv"><dt>Días especiales</dt><dd>${Object.entries(CFG.special).map(([k,v])=>fday(k)+': '+v.label.toLowerCase()).join('<br>')}</dd><dt>Margen entre clientas</dt><dd>${CFG.buffer} min</dd><dt>Cancelación gratis</dt><dd>hasta ${CFG.cancelH} h antes</dd><dt>Fuera de plazo</dt><dd>decides tú: no cobrar, 50 % o 100 %</dd><dt>Anticipo nuevas</dt><dd>${eur(CFG.deposit)}, se descuenta del precio</dd><dt>Recordatorio</dt><dd>${CFG.cancelH} h antes por WhatsApp</dd></dl>
+  <p class="note">Todos estos valores son provisionales y se confirmarán con la propietaria.</p></section></div>`}
+
+function vReserva(){
+  const b=S.bk||(S.bk={s:[],date:null,start:null,who:'',cid:'',name:'',tel:'',paid:false,step:1,done:null});
+  const tot=b.s.reduce((t,id)=>t+svc(id).d,0),pr=b.s.reduce((t,id)=>t+svc(id).p,0);
+  const steps=`<div class="steps">${[1,2,3,4].map(i=>`<i class="${i<=b.step?'on':''}"></i>`).join('')}</div>`;
+  let body='';
+  if(b.done){const a=S.appts.find(x=>x.id===b.done);body=`<h3 style="font-size:22px">Solicitud enviada</h3><p>${esc(sNames(a))}<br>${fday(a.date)}, ${hm(a.start)}–${hm(a.start+dur(a))}</p><p class="note">La propietaria revisará tu solicitud y te confirmará por WhatsApp. Recibirás un recordatorio ${CFG.cancelH} h antes.</p><div class="row"><button class="btn pri" data-act="view" data-v="avisos">Verla como propietaria</button><button class="btn" data-act="bkreset">Hacer otra reserva</button></div>`}
+  else if(b.step===1){body=['Manicura','Pedicura'].map(f=>`<h3 style="font-size:19px;margin:6px 0">${f}</h3>`+S.services.filter(s=>s.f===f).map(s=>`<div class="svc"><input type="checkbox" id="bk-${s.id}" data-act="bksvc" data-id="${s.id}" ${b.s.includes(s.id)?'checked':''}><label for="bk-${s.id}">${esc(s.n)}<br><small style="color:var(--mut)">${s.d} min</small></label><span class="p">${eur(s.p)}</span></div>`).join('')).join('')+`<p class="note" style="margin-top:12px">Puedes elegir varios servicios para la misma sesión, por ejemplo manicura y pedicura.</p>`}
+  else if(b.step===2){const ds=[...Array(15)].map((_,i)=>key(addD(now,i))).filter(k=>hoursOf(k).length);
+    body=`<h3 style="font-size:19px;margin-bottom:10px">Elige día</h3><div class="days">${ds.map(k=>{const n=slots(k,tot).length;return`<button class="chip" data-act="bkday" data-k="${k}" aria-pressed="${b.date===k}" ${n?'':'disabled style="opacity:.4"'}>${sday(k)} <small>${n?n+' horas':'completo'}</small></button>`}).join('')}</div>${b.date&&CFG.special[b.date]?`<p class="note" style="margin-top:10px">${CFG.special[b.date].label}.</p>`:''}`}
+  else if(b.step===3){const sl=slots(b.date,tot);body=`<h3 style="font-size:19px;margin-bottom:4px">${fday(b.date)}</h3><p class="note">Horas en las que caben tus ${tot} minutos.</p><div class="times">${sl.map(t=>`<button class="chip" data-act="bktime" data-t="${t}" aria-pressed="${b.start===t}">${hm(t)}</button>`).join('')}</div>`}
+  else{body=`<h3 style="font-size:19px;margin-bottom:10px">Tus datos</h3><div class="row" style="margin-bottom:12px"><button class="chip" data-act="bkwho" data-v="old" aria-pressed="${b.who==='old'}">Ya he venido antes</button><button class="chip" data-act="bkwho" data-v="new" aria-pressed="${b.who==='new'}">Es mi primera vez</button></div>
+    ${b.who==='old'?`<label for="bkcli" class="note" style="display:block;margin:0 0 4px">En la app real se reconoce tu teléfono. En la demo, elige quién eres:</label><select id="bkcli" data-act="bkcli" style="width:100%"><option value="">Selecciona…</option>${S.clients.filter(c=>c.cat!=='nueva').map(c=>`<option value="${c.id}" ${b.cid===c.id?'selected':''}>${esc(c.n)}</option>`).join('')}</select>`:''}
+    ${b.who==='new'?`<div style="display:grid;gap:8px"><input type="text" id="bkname" placeholder="Nombre y apellido" value="${esc(b.name)}" aria-label="Nombre"><input type="tel" id="bktel" placeholder="Teléfono (WhatsApp)" value="${esc(b.tel)}" aria-label="Teléfono"></div><div class="panel" style="margin-top:12px;background:var(--blush)"><b>Anticipo de ${eur(CFG.deposit)}</b><p class="note" style="margin:4px 0 8px">Para la primera visita pedimos un anticipo que se descuenta del precio. Se devuelve si cancelas con más de ${CFG.cancelH} h.</p>${b.paid?'<b style="color:var(--ok)">Pagado</b>':`<button class="btn" data-act="bkpay">Pagar ${eur(CFG.deposit)} (simulado)</button>`}</div>`:''}`}
+  const can=b.step===1?b.s.length:b.step===2?b.date:b.step===3?b.start!=null:(b.who==='old'&&b.cid)||(b.who==='new'&&b.paid);
+  return`<p class="note" style="text-align:center">Así ve la clienta el enlace que recibe por WhatsApp o en la bio de Instagram.</p><div class="book"><header><h2>Reserva <span class="s">tu cita</span></h2><p class="note" style="margin:4px 0 0">Ale Nails · manicura y pedicura</p>${steps}</header><div class="body">${body}</div>
+  ${b.done?'':`<div class="sum"><span>${b.s.length?`<b>${tot} min · ${eur(pr)}</b>`:'<span class="note" style="margin:0">Elige al menos un servicio</span>'}${b.start!=null&&b.step>=3?`<br><small>${sday(b.date)} a las ${hm(b.start)}</small>`:''}</span><span class="row">${b.step>1?'<button class="btn" data-act="bkback">Atrás</button>':''}<button class="btn pri" data-act="bknext" ${can?'':'disabled'}>${b.step===4?'Enviar solicitud':'Continuar'}</button></span></div>`}</div>`}
+
+/* ---------- WhatsApp simulation ---------- */
+let acts=[];
+function say(from,html,btns=[]){S.chat.msgs.push({from,html,btns:btns.map(([l,f])=>({l,i:acts.push(f)-1}))})}
+function chatStart(scn){acts=[];S.chat={scn,msgs:[]};
+  if(scn==='nueva'){S.chat.ch='WhatsApp';S.chat.who='Alba (nueva)';
+    say('me','Hola! Os he visto en Instagram. ¿Qué precios tenéis? Sería mi primera vez.');
+    say('bot',`¡Hola! Gracias por escribirnos. Así trabajamos:<ul><li>Solo con cita previa.</li><li>En la primera visita pedimos un anticipo de ${eur(CFG.deposit)}, que se descuenta del precio.</li><li>Puedes cancelar gratis hasta ${CFG.cancelH} h antes.</li><li>Te enviamos un recordatorio el día antes.</li></ul>`);
+    say('bot','<b>Tarifas</b><ul>'+S.services.map(s=>`<li>${esc(s.n)}: ${eur(s.p)} (${s.d} min)</li>`).join('')+'</ul>');
+    say('bot','Puedes ver los huecos libres y pedir tu cita aquí: <u>enlace de reserva</u>',[['Abrir el enlace',()=>{S.bk=null;vReserva();S.bk.who='new';go('reserva')}],['Hablar con la propietaria',()=>{say('bot','Le paso tu mensaje. Te responderá en cuanto termine con la clienta que está atendiendo.');log('Alba pidió hablar contigo por WhatsApp.')}]])}
+  if(scn==='record'){S.chat.ch='WhatsApp';const a=live().filter(x=>x.st==='confirmada'&&at(x)>now).sort((x,y)=>at(x)-at(y))[0];
+    if(!a){say('sys','No hay citas futuras confirmadas.');return}
+    const c=cli(a.c);S.chat.who=c.n.split(' ')[0];const h=(at(a)-now)/36e5;
+    say('sys',`Recordatorio automático (simulado, se envía ${CFG.cancelH} h antes)`);
+    say('bot',`Hola ${esc(c.n.split(' ')[0])}, te recordamos tu cita de <b>${esc(sNames(a))}</b> el ${fday(a.date)} a las ${hm(a.start)}. ¿Nos confirmas que vienes?`,[['Confirmo',()=>{say('bot','¡Perfecto, te esperamos!');log(`${c.n} confirmó su cita del ${sday(a.date)} ${hm(a.start)}.`)}],['Necesito cancelar',()=>{
+      if(h>=CFG.cancelH){cancel(a,false,'WhatsApp');say('bot','Hemos cancelado tu cita sin coste. Cuando quieras, puedes pedir otra desde el enlace de reserva.')}
+      else{cancel(a,true,'WhatsApp');say('bot',`Hemos cancelado tu cita. Como faltan menos de ${CFG.cancelH} h, la propietaria valorará si aplica una penalización y te lo dirá.`);say('sys','La propietaria ve la penalización pendiente en Solicitudes y avisos.')}}]])}
+  if(scn==='hueco'){S.chat.ch='WhatsApp';let g=null;
+    for(let i=0;i<7&&!g;i++){const k=key(addD(now,i));const x=gaps(k).find(([s,e])=>e-s>=45);if(x)g=[k,...x]}
+    if(!g){say('sys','No hay huecos de 45 min o más en los próximos 7 días.');return}
+    const[k,s,e]=g,elig=S.clients.filter(c=>c.cat==='premium'&&!near(c.id,k));
+    say('sys',`Adelanto de la fase 2. Hueco libre el ${fday(k)}, ${hm(s)}–${hm(e)}. Se avisa a ${elig.length} premium sin cita cercana.`);
+    if(!elig.length){say('sys','Todas las premium tienen cita cercana; se pasaría al resto de clientas.');return}
+    const c=elig[0];S.chat.who=c.n.split(' ')[0];const sv=[...S.services].filter(x=>x.d<=e-s).sort((x,y)=>y.d-x.d).find(x=>x.f==='Manicura');
+    say('bot',`Hola ${esc(c.n.split(' ')[0])}, se ha liberado un hueco el <b>${fday(k)}</b> entre las ${hm(s)} y las ${hm(e)}. Te escribimos antes que a nadie por ser clienta preferente. ¿Te lo reservo?`,[[`Sí, ${sv.n.toLowerCase()}`,()=>{S.appts.push({id:'a'+(++S.seq),c:c.id,s:[sv.id],date:k,start:s,st:'confirmada',dep:null});log(`${c.n} aceptó el hueco del ${sday(k)} ${hm(s)} (aviso a premium).`);say('bot',`¡Hecho! Te esperamos el ${fday(k)} a las ${hm(s)}.`)}],['No, gracias',()=>{say('bot','¡Gracias! Se lo ofrecemos a la siguiente clienta.')}]])}}
+function vWhatsapp(){if(!S.chat)chatStart('nueva');const c=S.chat,last=c.msgs.length-1;
+  return`<div class="cols" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))"><section><h2 class="lead">Mensajes <span class="s">automáticos</span></h2><p class="note">Elige una situación. Las respuestas se generan con los datos de la demo: tarifas del catálogo, citas reales de la agenda y huecos calculados.</p>
+  <div style="display:grid;gap:8px">${[['nueva','Clienta nueva pregunta precios','Fase 1'],['record','Recordatorio de la próxima cita','Fase 1'],['hueco','Hueco libre ofrecido a premium','Fase 2']].map(([id,l,f])=>`<button class="chip" style="text-align:left;border-radius:12px;padding:12px 14px" data-act="scn" data-v="${id}" aria-pressed="${c.scn===id}">${l}<br><small>${f}</small></button>`).join('')}</div>
+  <p class="note" style="margin-top:14px">En la versión real esto funciona con la API oficial de WhatsApp Business sobre el número de empresa.</p></section>
+  <div class="phone"><header><b>${esc(c.who||'Clienta')}</b><small>${c.ch} (simulado)</small></header><div class="msgs" id="msgs">${c.msgs.map((m,i)=>`<div class="m ${m.from}">${m.html}</div>${i===last&&m.btns.length?`<div class="qr">${m.btns.map(b=>`<button data-act="qr" data-i="${b.i}">${esc(b.l)}</button>`).join('')}</div>`:''}`).join('')}</div></div></div>`}
+
+/* ---------- drawer ---------- */
+function renderDrawer(){const d=S.drawer,el=$('#drawer');if(!d){el.classList.remove('open');return}el.classList.add('open');let h='';
+  if(d.t==='appt'){const a=S.appts.find(x=>x.id===d.id),c=cli(a.c),hrs=(at(a)-now)/36e5;
+    h=`<h3>${esc(c.n)}</h3><span class="cat ${c.cat}">${c.cat}</span><dl class="kv"><dt>Servicios</dt><dd>${esc(sNames(a))}</dd><dt>Cuándo</dt><dd>${fday(a.date)}, ${hm(a.start)}–${hm(a.start+dur(a))}</dd><dt>Precio</dt><dd>${eur(price(a))}</dd><dt>Estado</dt><dd>${past(a)?'realizada':a.st}</dd>${a.dep?`<dt>Anticipo</dt><dd>${a.dep}</dd>`:''}<dt>Teléfono</dt><dd>${c.tel}</dd>${c.note?`<dt>Notas</dt><dd>${esc(c.note)}</dd>`:''}${!past(a)&&a.st==='confirmada'?`<dt>Recordatorio</dt><dd>${hrs<=CFG.cancelH?'enviado':'programado'} ${CFG.cancelH} h antes</dd>`:''}</dl>
+    ${past(a)?'<p class="note">Cita ya realizada.</p>':a.st==='pendiente'?`<button class="btn pri" data-act="view" data-v="avisos">Ir a solicitudes</button>`:`<p class="note">Simula que la clienta cancela:</p><div style="display:grid;gap:8px"><button class="btn" data-act="cx" data-id="${a.id}" data-late="0">Avisa con más de ${CFG.cancelH} h</button><button class="btn" data-act="cx" data-id="${a.id}" data-late="1">Avisa con menos de ${CFG.cancelH} h</button></div>`}`}
+  if(d.t==='gap'){const len=d.e-d.s,f=S.services.filter(s=>s.d<=len),elig=S.clients.filter(c=>c.cat==='premium');
+    h=`<h3>Hueco libre</h3><p>${fday(d.k)}, ${hm(d.s)}–${hm(d.e)} (${len} min)</p><h4 style="margin:14px 0 6px">Servicios que caben</h4>${f.length?`<ul style="margin:0;padding-left:18px">${f.map(s=>`<li>${esc(s.n)} (${s.d} min)</li>`).join('')}</ul>`:'<p class="empty">Ninguno.</p>'}
+    <h4 style="margin:18px 0 6px">A quién se avisaría <span class="f2">Fase 2</span></h4><p class="note">Primero premium sin cita en ±${CFG.nearDays} días; 30 min después, el resto.</p>${elig.map(c=>{const n=near(c.id,d.k);return`<div class="item"><b>${esc(c.n)}</b><p>${n?`No se avisa: tiene cita el ${sday(n.date)}`:'<b style="color:var(--ok)">Se avisa en la 1.ª oleada</b>'}</p></div>`}).join('')}`}
+  $('#drawerIn').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="btn" data-act="close">Cerrar</button></div>${h}`}
+
+function render(){renderTop();$('#main').innerHTML={agenda:vAgenda,avisos:vAvisos,clientas:vClientas,servicios:vServicios,reserva:vReserva,whatsapp:vWhatsapp}[S.view]();renderDrawer();const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight}
+function go(v){S.view=v;S.drawer=null;try{location.hash=v}catch(e){}render();window.scrollTo(0,0)}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(e.target.id==='drawer'){S.drawer=null;render();return}if(!b||b.tagName==='SELECT'||b.tagName==='INPUT'&&b.type!=='checkbox')return;const d=b.dataset;
+  switch(d.act){
+  case'view':go(d.v);break;
+  case'week':S.week=d.d==='0'?0:S.week+Number(d.d);render();break;
+  case'appt':S.drawer={t:'appt',id:d.id};render();break;
+  case'gap':S.drawer={t:'gap',k:d.k,s:+d.s,e:+d.e};render();break;
+  case'close':S.drawer=null;render();break;
+  case'cx':{const a=S.appts.find(x=>x.id===d.id);cancel(a,d.late==='1','agenda');S.drawer=null;toast(d.late==='1'?'Cita cancelada. Tienes una penalización por decidir.':'Cita cancelada sin coste. El hueco queda libre.');render();break}
+  case'approve':{const a=S.appts.find(x=>x.id===d.id);a.st='confirmada';log(`Aprobaste la cita de ${cli(a.c).n}. WhatsApp enviado: «Tu cita del ${sday(a.date)} a las ${hm(a.start)} está confirmada».`);toast('Cita aprobada. Se ha enviado la confirmación por WhatsApp.');render();break}
+  case'reject':{const a=S.appts.find(x=>x.id===d.id);a.st='cancelada';log(`Rechazaste la solicitud de ${cli(a.c).n}.${a.dep==='pagado'?' Se devuelve el anticipo.':''}`);toast('Solicitud rechazada.');render();break}
+  case'paydep':{const a=S.appts.find(x=>x.id===d.id);a.dep='pagado';log(`${cli(a.c).n} pagó el anticipo de ${eur(CFG.deposit)}.`);render();break}
+  case'pen':{const p=S.pens.find(x=>x.id===d.id),a=S.appts.find(x=>x.id===p.a);p.done=d.v;log(d.v==='0'?`Decidiste no cobrar penalización a ${cli(a.c).n}.`:`Penalización del ${d.v} % (${eur(p.amount*d.v/100)}) a ${cli(a.c).n}. Se le envía el enlace de pago.`);render();break}
+  case'cat':S.cat=d.v;render();break;
+  case'bksvc':{const s=S.bk.s,i=s.indexOf(d.id);i<0?s.push(d.id):s.splice(i,1);S.bk.date=null;S.bk.start=null;render();break}
+  case'bkday':S.bk.date=d.k;S.bk.start=null;S.bk.step=3;render();break;
+  case'bktime':S.bk.start=+d.t;render();break;
+  case'bkwho':S.bk.who=d.v;render();break;
+  case'bkpay':S.bk.name=($('#bkname')||{}).value||S.bk.name;S.bk.tel=($('#bktel')||{}).value||S.bk.tel;S.bk.paid=true;render();break;
+  case'bkback':S.bk.step--;render();break;
+  case'bkreset':S.bk=null;render();break;
+  case'bknext':{const b=S.bk;if(b.step<4){b.step++;render();break}
+    let cid=b.cid;if(b.who==='new'){const nm=(($('#bkname')||{}).value||b.name).trim()||'Clienta nueva';cid='c'+(++S.seq);S.clients.push({id:cid,n:nm,cat:'nueva',tel:(($('#bktel')||{}).value||b.tel)||'600 555 000',note:'Reservó por el enlace'})}
+    const a={id:'a'+(++S.seq),c:cid,s:[...b.s],date:b.date,start:b.start,st:'pendiente',dep:b.who==='new'?'pagado':null};S.appts.push(a);b.done=a.id;log(`Nueva solicitud de ${cli(cid).n} por el enlace: ${sday(a.date)} ${hm(a.start)}.`);render();break}
+  case'scn':chatStart(d.v);render();break;
+  case'qr':{const m=S.chat.msgs[S.chat.msgs.length-1],bt=m.btns.find(x=>x.i===+d.i);if(!bt)break;m.btns=[];S.chat.msgs.push({from:'me',html:esc(bt.l),btns:[]});render();setTimeout(()=>{acts[bt.i]();render()},400);break}
+  }});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.act==='setcat'){cli(d.id).cat=t.value;log(`${cli(d.id).n} ahora es ${t.value}.`);render()}
+  if(d.act==='sd'){const v=Math.max(10,Number(t.value)||10);svc(d.id).d=v;render()}
+  if(d.act==='sp'){svc(d.id).p=Math.max(0,Number(t.value)||0);render()}
+  if(d.act==='bkcli'){S.bk.cid=t.value;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;const p=e.target.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p)}if(e.target.id==='bkname')S.bk.name=e.target.value;if(e.target.id==='bktel')S.bk.tel=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.drawer){S.drawer=null;render()}});
+const h=location.hash.slice(1);if(VIEWS.some(v=>v[0]===h))S.view=h;
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v!==S.view&&VIEWS.some(x=>x[0]===v)){S.view=v;render()}});
+render();
+}
+</script>
+</body>
+</html>
