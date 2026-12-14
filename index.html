@@ -143,6 +143,19 @@ input[type=number]{width:5.5em;border-radius:10px}
 .cd[aria-pressed=true] i{background:var(--berryInk)}
 .cd:disabled{color:var(--mut);opacity:.45;cursor:default;font-weight:400}
 .cd:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+.wday{border-top:1px solid var(--line);padding:12px 0}
+.wday:first-of-type{border-top:0}
+.wday.off2{opacity:.5}
+.wdh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.wdh b{font-family:'Lilita One',sans-serif;font-weight:400;text-transform:uppercase;font-size:17px;color:var(--berry)}
+.wdh small{color:var(--mut);font-size:13px}
+.dbar{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden}
+.dbar i{display:block}
+.dbar i.f{background:var(--pink)}
+.dbar i.o{background:repeating-linear-gradient(135deg,var(--sand) 0 4px,var(--blush2) 4px 8px)}
+.dbar i.p{background:var(--line)}
+.dbl{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin:2px 0 8px}
+.tchip{min-height:40px;padding:6px 12px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--field);color:#fff6f3;padding:10px 18px;border-radius:999px;font-size:14px;z-index:30;max-width:calc(100% - 32px);display:none}
 .f2{display:inline-block;font-size:11px;font-weight:700;background:var(--field);color:var(--pink);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:3px;font-family:'DM Sans',sans-serif}
 .lead{font-size:clamp(28px,4vw,40px);color:var(--berry);margin-bottom:10px}
@@ -300,16 +313,16 @@ function vReserva(){
   let body='';
   if(b.done){const a=S.appts.find(x=>x.id===b.done);body=`<h3 style="font-size:22px">Solicitud enviada</h3><p>${esc(sNames(a))}<br>${fday(a.date)}, ${hm(a.start)}–${hm(a.start+dur(a))}</p><p class="note">La propietaria revisará tu solicitud y te confirmará por WhatsApp. Recibirás un recordatorio ${CFG.cancelH} h antes.</p><div class="row"><button class="btn pri" data-act="view" data-v="avisos">Verla como propietaria</button><button class="btn" data-act="bkreset">Hacer otra reserva</button></div>`}
   else if(b.step===1){body=['Manicura','Pedicura'].map(f=>`<h3 style="font-size:19px;margin:6px 0">${f}</h3>`+S.services.filter(s=>s.f===f).map(s=>`<div class="svc"><input type="checkbox" id="bk-${s.id}" data-act="bksvc" data-id="${s.id}" ${b.s.includes(s.id)?'checked':''}><label for="bk-${s.id}">${esc(s.n)}<br><small style="color:var(--mut)">${s.d} min</small></label><span class="p">${eur(s.p)}</span></div>`).join('')).join('')+`<p class="note" style="margin-top:12px">Puedes elegir varios servicios para la misma sesión, por ejemplo manicura y pedicura.</p>`}
-  else if(b.step===2){const m0=new Date(now.getFullYear(),now.getMonth()+(b.m||0),1),last=key(addD(now,30)),fst=(m0.getDay()+6)%7,nd=new Date(m0.getFullYear(),m0.getMonth()+1,0).getDate(),cells=[];
-    for(let i=0;i<fst;i++)cells.push('<span></span>');
-    for(let dd=1;dd<=nd;dd++){const k=key(new Date(m0.getFullYear(),m0.getMonth(),dd)),ok=k>=today&&k<=last&&slots(k,tot).length>0;cells.push(`<button class="cd ${ok?'av':''} ${k===today?'td':''}" data-act="bkday" data-k="${k}" aria-pressed="${b.date===k}" ${ok?'':'disabled'} aria-label="${fday(k)}${ok?', con hueco':', sin hueco'}">${dd}${ok?'<i></i>':''}</button>`)}
-    const MF=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-    body=`<div class="calh"><button class="btn" data-act="bkmon" data-d="-1" ${(b.m||0)<=0?'disabled':''} aria-label="Mes anterior">‹</button><h3>${MF[m0.getMonth()]} ${m0.getFullYear()}</h3><button class="btn" data-act="bkmon" data-d="1" ${(b.m||0)>=1?'disabled':''} aria-label="Mes siguiente">›</button></div>
-    <div class="calm">${['L','M','X','J','V','S','D'].map(w=>`<span class="wd">${w}</span>`).join('')}${cells.join('')}</div>
-    <p class="note" style="margin-top:10px">Los días marcados tienen hueco para tus ${tot} minutos. Puedes reservar hasta 30 días vista.</p>`;
-    if(b.date){const sl=slots(b.date,tot),fr=gaps(b.date),seg=[];
-    for(const[a,e]of hoursOf(b.date)){let cur=b.date===today?Math.min(e,Math.max(a,Math.ceil(nowMin/15)*15)):a;for(const[gs,ge]of fr.filter(g=>g[0]>=a&&g[1]<=e)){if(gs>cur)seg.push([cur,gs,0]);seg.push([gs,ge,1]);cur=ge}if(e>cur)seg.push([cur,e,0])}
-    body+=`<h3 style="font-size:19px;margin:18px 0 4px" id="bkdayh">${fday(b.date)}</h3>${CFG.special[b.date]?`<p class="note">${CFG.special[b.date].label}.</p>`:''}<p class="note">Así está el día. Por privacidad no se muestra nada de las demás citas.</p><div class="tl">${seg.map(([a,e,f])=>`<div class="seg ${f?'free':'busy'}"><span>${hm(a)}–${hm(e)}</span><span>${f?(e-a>=tot?'Libre':'Libre <small>(no caben tus '+tot+' min)</small>'):'Ocupado'}</span></div>`).join('')||'<p class="empty">Ya no quedan horas hoy.</p>'}</div><h3 style="font-size:19px;margin-bottom:4px">Elige hora</h3><p class="note">Horas en las que caben tus ${tot} minutos.</p><div class="times">${sl.map(t=>`<button class="chip" data-act="bktime" data-t="${t}" aria-pressed="${b.start===t}">${hm(t)}</button>`).join('')}</div>`}}
+  else if(b.step===2){if(b.w==null){b.w=0;while(b.w<4&&![0,1,2,3,4,5].some(i=>{const k=key(addD(monday,b.w*7+i));return k>=today&&slots(k,tot).length}))b.w++}const w=b.w,mon=addD(monday,w*7),last=key(addD(now,30));
+    const rows=[0,1,2,3,4,5].map(i=>{const k=key(addD(mon,i)),hrs=hoursOf(k);
+      if(!hrs.length)return`<div class="wday"><div class="wdh"><b>${sday(k)}</b><small>Cerrado</small></div></div>`;
+      if(k<today||k>last)return`<div class="wday off2"><div class="wdh"><b>${sday(k)}</b><small>${k<today?'Pasado':'Aún no disponible'}</small></div></div>`;
+      const sl=slots(k,tot),fr=gaps(k),a0=hrs[0][0],a1=hrs[hrs.length-1][1],seg=[];
+      for(const[a,e]of hrs){let cur=k===today?Math.min(e,Math.max(a,Math.ceil(nowMin/15)*15)):a;if(cur>a)seg.push([a,cur,2]);for(const[gs,ge]of fr.filter(g=>g[0]>=a&&g[1]<=e)){if(gs>cur)seg.push([cur,gs,0]);seg.push([gs,ge,1]);cur=ge}if(e>cur)seg.push([cur,e,0])}
+      const bar=`<div class="dbar" aria-hidden="true">${seg.map(([a,e,f])=>`<i class="${f===1?'f':f===2?'p':'o'}" style="flex:${e-a}"></i>`).join('')}</div><div class="dbl"><span>${hm(a0)}</span><span>${hm(a1)}</span></div>`;
+      return`<div class="wday"><div class="wdh"><b>${sday(k)}</b><small>${sl.length?sl.length+(sl.length===1?' hora disponible':' horas disponibles'):'Completo para tu cita'}</small></div>${bar}${sl.length?`<div class="times">${sl.map(t=>`<button class="chip tchip" data-act="bkslot" data-k="${k}" data-t="${t}" aria-pressed="${b.date===k&&b.start===t}" aria-label="${fday(k)} a las ${hm(t)}">${hm(t)}</button>`).join('')}</div>`:''}</div>`}).join('');
+    body=`<div class="calh"><button class="btn" data-act="bkwk" data-d="-1" ${w<=0?'disabled':''} aria-label="Semana anterior">‹</button><h3 style="font-size:19px;text-align:center">${w===0?'Esta semana':w===1?'Semana que viene':'Semana del '+mon.getDate()+' '+MN[mon.getMonth()]}<br><small style="font-family:'DM Sans',sans-serif;text-transform:none;font-size:13px;color:var(--mut)">${mon.getDate()} ${MN[mon.getMonth()]} – ${addD(mon,5).getDate()} ${MN[addD(mon,5).getMonth()]}</small></h3><button class="btn" data-act="bkwk" data-d="1" ${w>=4?'disabled':''} aria-label="Semana siguiente">›</button></div>
+    <p class="note">Toca la hora que quieras. Son las horas en las que caben tus ${tot} minutos. La barra de cada día muestra lo libre en rosa y lo ocupado en rayas, sin datos de nadie.</p>${rows}`}
   else{body=`<h3 style="font-size:19px;margin-bottom:10px">Tus datos</h3><div class="row" style="margin-bottom:12px"><button class="chip" data-act="bkwho" data-v="old" aria-pressed="${b.who==='old'}">Ya he venido antes</button><button class="chip" data-act="bkwho" data-v="new" aria-pressed="${b.who==='new'}">Es mi primera vez</button></div>
     ${b.who==='old'?`<label for="bkotel" class="note" style="display:block;margin:0 0 4px">Escribe tu teléfono. En la app real te llega un código por WhatsApp para confirmar que eres tú.</label><input type="tel" id="bkotel" placeholder="Teléfono (WhatsApp)" value="${esc(b.otel||'')}" style="width:100%" autocomplete="off">
     ${b.cid?`<p style="margin:10px 0 0;color:var(--ok);font-weight:700">Hola, ${esc(cli(b.cid).n.split(' ')[0])}. Te hemos reconocido.</p>`:(b.otel||'').replace(/\D/g,'').length>=9?'<p class="err">No encontramos ese teléfono. Si es tu primera vez, elige «Es mi primera vez».</p>':`<button class="btn" data-act="bkdemo" style="margin-top:10px">Usar un teléfono de ejemplo (demo)</button>`}`:''}
@@ -404,10 +417,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   case'ncappt':{const f=S.drawer.f,c=cli(f.saved);if(f.start==null)break;const a={id:'a'+(++S.seq),c:c.id,s:[...f.s],date:f.date,start:f.start,st:'confirmada',dep:null};S.appts.push(a);
     log(`Creaste una cita para ${c.n}: ${sday(a.date)} ${hm(a.start)} (${sNames(a)}). WhatsApp enviado: «Tu cita del ${sday(a.date)} a las ${hm(a.start)} está confirmada».`);
     S.drawer=null;toast(`Cita creada para ${c.n.split(' ')[0]}: ${sday(a.date)} a las ${hm(a.start)}.`);render();break}
-  case'bksvc':{const s=S.bk.s,i=s.indexOf(d.id);i<0?s.push(d.id):s.splice(i,1);S.bk.date=null;S.bk.start=null;render();break}
-  case'bkday':S.bk.date=d.k;S.bk.start=null;render();{const h=$('#bkdayh');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})}break;
-  case'bkmon':S.bk.m=Math.max(0,Math.min(1,(S.bk.m||0)+Number(d.d)));render();break;
-  case'bktime':{S.bk.start=+d.t;const y=window.scrollY;render();window.scrollTo(0,y);break}
+  case'bksvc':{const s=S.bk.s,i=s.indexOf(d.id);i<0?s.push(d.id):s.splice(i,1);S.bk.date=null;S.bk.start=null;S.bk.w=null;render();break}
+  case'bkslot':{S.bk.date=d.k;S.bk.start=+d.t;const y=window.scrollY;render();window.scrollTo(0,y);break}
+  case'bkwk':S.bk.w=Math.max(0,Math.min(4,(S.bk.w||0)+Number(d.d)));render();break;
   case'bkwho':S.bk.who=d.v;render();break;
   case'bkdemo':{const c=S.clients.find(c=>c.cat!=='nueva');S.bk.otel=c.tel;S.bk.cid=c.id;render();break}
   case'bkpay':S.bk.name=($('#bkname')||{}).value||S.bk.name;S.bk.tel=($('#bktel')||{}).value||S.bk.tel;S.bk.paid=true;render();break;
